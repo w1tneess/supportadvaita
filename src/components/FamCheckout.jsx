@@ -23,10 +23,14 @@ async function post(payload, signal) {
   return result.json()
 }
 
+const desktopQr = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 731px)').matches
+
 export default function FamCheckout({ copy, copied, saveQr }) {
   const [value, setValue] = useState('150')
   const [custom, setCustom] = useState(false)
-  const [qr, setQr] = useState(false)
+  const [qr, setQr] = useState(desktopQr)
+  const [openAmount, setOpenAmount] = useState(false)
+  const [hasCopied, setHasCopied] = useState(false)
   const [note, setNote] = useState('')
   const [enabled, setEnabled] = useState(false)
   const [track, setTrack] = useState(true)
@@ -39,11 +43,13 @@ export default function FamCheckout({ copy, copied, saveQr }) {
   const current = useRef(null)
   const amount = parseAmount(value)
   const label = amount ? formatInr(amount) : '—'
+  const qrLabel = openAmount ? 'Any amount' : label
   const reference = [session?.orderId, note.trim()].filter(Boolean).join(' ')
-  const uri = PAYMENT_CONFIG.buildUpiUri(amount, reference)
+  const uri = PAYMENT_CONFIG.buildUpiUri(amount, reference, { withAmount: !openAmount })
   const paid = status === 'PAID'
   const waiting = ['PENDING', 'RETRY'].includes(status)
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+  const showGalleryLimit = Boolean(amount && amount > 2000)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -61,8 +67,8 @@ export default function FamCheckout({ copy, copied, saveQr }) {
     current.current?.abort()
     setSession(null)
     setStatus('')
-    setQr(false)
     setCode(null)
+    setHasCopied(false)
   }
 
   function choose(next, other) {
@@ -173,16 +179,19 @@ export default function FamCheckout({ copy, copied, saveQr }) {
       </div>
       <div className="payment-options">
         {paid ? <div className="thanks"><Check size={23} />{messages.PAID}</div> : <>
-          <button type="button" disabled={!amount} className="primary" aria-live="polite" onClick={() => {
+          <button type="button" disabled={!amount} className="primary" onClick={() => {
             copy(PAYMENT_CONFIG.upiId)
+            setHasCopied(true)
             start()
           }}>
             {copied === PAYMENT_CONFIG.upiId ? <><Check size={19} /> UPI ID copied</> : <><Copy size={18} /> Copy UPI ID</>}
             <span>{PAYMENT_CONFIG.upiId}</span>
           </button>
-          <div className="hint">
+          <div className={hasCopied ? 'hint copied-guide' : 'hint'}>
             <div className="apps" aria-hidden="true">{['gpay','phonepe','paytm'].map(app => <img key={app} src={'/'+app+'.png'} width="25" height="25" alt="" />)}</div>
-            <p>Paste the ID in your UPI app{amount ? <> and pay <b>{label}</b></> : ''}.</p>
+            <p>{hasCopied
+              ? <>Open your UPI app, paste <b>{PAYMENT_CONFIG.upiId}</b>{amount ? <>, enter <b>{label}</b></> : ''}, and confirm.</>
+              : <>Paste the ID in your UPI app{amount ? <> and pay <b>{label}</b></> : ''}.</>}</p>
           </div>
           <button type="button" disabled={!amount} className="scan" aria-expanded={qr} aria-controls="qr" onClick={() => {
             if (!qr) start()
@@ -190,24 +199,32 @@ export default function FamCheckout({ copy, copied, saveQr }) {
           }}><QrCode size={19} /> Scan QR code <ChevronDown size={17} /></button>
           <div id="qr" hidden={!qr}>
             {qr && code?.uri === uri && status !== 'STARTING' ? code.svg ? <>
-              <div className="qr-image" role="img" aria-label={'UPI QR for '+label+' to '+PAYMENT_CONFIG.upiId} dangerouslySetInnerHTML={{ __html: code.svg }} />
+              <div className="qr-image" role="img" aria-label={'UPI QR for '+qrLabel+' to '+PAYMENT_CONFIG.upiId} dangerouslySetInnerHTML={{ __html: code.svg }} />
               <div className="qr-side">
-                <b>{label}</b>
-                <p>Scan with your UPI app or save to your gallery.</p>
-                <button type="button" onClick={() => saveQr(uri, label)}><Download size={15}/> Save QR</button>
+                <b>{qrLabel}</b>
+                <p>{openAmount ? 'Scan and type your amount in the app.' : 'Scan with your UPI app or save to your gallery.'}</p>
+                <button type="button" onClick={() => { start(); saveQr(uri, openAmount ? 'Any amount' : label) }}><Download size={15}/> Save QR</button>
+                {showGalleryLimit && <p className="qr-note">Saved-image scans cap at ₹2,000 under UPI rules. Scan live or copy the UPI ID above.</p>}
               </div>
               <label>Payment note (optional)
                 <input type="text" value={note} placeholder="Your name or a message" maxLength={session ? 37 : 50}
                   onChange={event => setNote(event.target.value)} />
               </label>
+              <label className="qr-option">
+                <input type="checkbox" checked={openAmount} onChange={event => setOpenAmount(event.target.checked)} />
+                Let me type the amount in my UPI app
+              </label>
             </> : <p>QR unavailable. Copy the UPI ID above.</p> : qr && <p>Preparing QR…</p>}
           </div>
         </>}
       </div>
-      {enabled && !status && <label className="tracking">
-        <input type="checkbox" checked={track} onChange={event => setTrack(event.target.checked)} />
-        Check for a payment alert
-      </label>}
+      {enabled && !status && <div className="tracking-row">
+        <label className="tracking">
+          <input type="checkbox" checked={track} onChange={event => setTrack(event.target.checked)} />
+          Check for a payment alert
+        </label>
+        {track && qr && amount && <button type="button" className="track-start" onClick={start}>Start check</button>}
+      </div>}
       <div role="status" className="check-result">
         {status && <>
           {!paid && <p>{messages[status]} {waiting && <b>{clock}</b>}</p>}

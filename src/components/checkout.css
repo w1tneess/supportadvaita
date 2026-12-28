@@ -76,8 +76,15 @@
 .qr-side b{font-size:19px;color:var(--ink)}
 .qr-side p{margin:4px 0 10px}
 .qr-side button{gap:6px;min-height:38px;padding:0 12px;color:var(--ink)}
-.tracking,.check-result button{justify-content:center;color:var(--muted);gap:8px;margin:14px auto 0;font-size:12px;cursor:pointer;min-height:34px}
-.tracking input{width:15px;height:15px;accent-color:#14543f}
+.copied-guide{padding:10px 12px;background:var(--pale);border-radius:11px;color:var(--ink)}
+.qr-note{font-size:12px;line-height:1.45;margin:10px 0 0;color:#8a4f1d}
+.dark .qr-note{color:#f4c591}
+#qr .qr-option{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;min-height:28px}
+#qr .qr-option input{width:15px;height:15px;margin:0;padding:0;accent-color:var(--accent);flex:none}
+.tracking-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin-top:14px}
+.tracking,.check-result button{justify-content:center;color:var(--muted);gap:8px;margin:0;font-size:12px;cursor:pointer;min-height:34px}
+.tracking input{width:15px;height:15px;accent-color:var(--accent)}
+.track-start{font-size:12px;font-weight:650;color:var(--accent);text-decoration:underline;text-underline-offset:3px;min-height:34px;padding:0 4px}
 .check-result{text-align:center;font-size:13px}
 .check-result p{margin-top:14px;font-weight:600}
 .check-result button{margin-top:2px}

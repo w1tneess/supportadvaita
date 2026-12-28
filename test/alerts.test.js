@@ -60,6 +60,24 @@ test('D1 checkout, heartbeat, simultaneous sources, duplicate and ambiguous aler
   const d=await order(100)
   assert.equal((await email('You received ₹100.0 in your FamX account UTR : 123456789013')).matched,true)
   assert.equal((await order(100,d)).status,'PAID')
+  // An already-PAID checkout of the same amount must not block a subsequent unreferenced donation.
+  const e=await order(100)
+  assert.equal((await email('You received ₹100.0 in your FamX account UTR : 123456789014')).matched,true)
+  assert.equal((await order(100,e)).status,'PAID')
+  // A newer checkout created after an alert's timestamp must not make the earlier payment ambiguous.
+  const f=await order(200)
+  const fAt=Date.now()
+  await db.prepare('UPDATE checkouts SET created=? WHERE id=?').bind(fAt-2000, f.orderId).run()
+  const g=await order(200)
+  await db.prepare('UPDATE checkouts SET created=? WHERE id=?').bind(fAt+2000, g.orderId).run()
+  const earlyRes = await worker.fetch(new Request(origin+'/api/alerts/gmail', {
+    method:'POST',
+    body:'You received ₹200.0 in your FamX account UTR : 123456789015',
+    headers:{ origin, authorization:'Bearer mail', 'x-received-at':String(fAt) },
+  }), env)
+  assert.equal((await earlyRes.json()).matched, true)
+  assert.equal((await order(200,f)).status,'PAID')
+  assert.equal((await order(200,g)).status,'PENDING')
   await db.prepare('UPDATE checkouts SET created=0').run()
   assert.equal((await order(150,b)).status,'EXPIRED')
   await cleanup(db)
