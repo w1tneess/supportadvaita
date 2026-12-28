@@ -22,7 +22,7 @@ export default function SupportPage({ theme, setTheme }) {
 
   async function copy(text) {
     if (await writeClipboard(text)) {
-      showToast(text === PAYMENT_CONFIG.upiId ? '' : text === location.href ? 'Page link copied' : 'Reference copied', text)
+      showToast(text === PAYMENT_CONFIG.upiId ? 'UPI ID copied' : text === location.href ? 'Page link copied' : 'Reference copied', text)
     } else showToast('Copy unavailable. Select the text manually.')
   }
 
@@ -44,6 +44,7 @@ export default function SupportPage({ theme, setTheme }) {
       await navigator.clipboard.writeText(text)
       return true
     } catch {
+      const previousFocus = document.activeElement
       const ta = document.createElement('textarea')
       ta.value = text
       ta.setAttribute('readonly', '')
@@ -56,6 +57,7 @@ export default function SupportPage({ theme, setTheme }) {
         return false
       } finally {
         document.body.removeChild(ta)
+        previousFocus?.focus?.({ preventScroll: true })
       }
     }
   }
@@ -68,7 +70,8 @@ export default function SupportPage({ theme, setTheme }) {
       amount: amountLabel,
     })
     if (!blob) return showToast('Could not create the QR image')
-    const filename = `upi-qr-advaita-${amountLabel.replace(/[^0-9]/g,'')}.png`
+    const suffix = amountLabel.replace(/[^0-9]/g, '')
+    const filename = `upi-qr-advaita-${suffix || 'any-amount'}.png`
 
     // iOS Safari ignores <a download> for images; the share sheet offers "Save Image" instead
     if (isIOS) {
@@ -140,7 +143,7 @@ export default function SupportPage({ theme, setTheme }) {
           <h3>How to pay</h3>
           <p>Copy <b>{PAYMENT_CONFIG.upiId}</b>, open your UPI app and choose payment by UPI ID. Paste the ID, check the recipient and amount, then confirm in your app. You can also scan or save the QR.</p>
           <h3>Payment status</h3>
-          <p>Optional checks send the amount to the site when you copy the ID or open the QR. You can add the reference as a payment note. Alerts may match by amount alone. If the payment is pending or debited, don’t pay again. Check your UPI app.</p>
+          <p>Optional checks send the amount to the site when you copy the ID, save the QR, open the QR on mobile, or click Start check. You can add the reference as a payment note. Alerts may match by amount alone. If the payment is pending or debited, don’t pay again. Check your UPI app.</p>
           <h3>Personal support</h3>
           <p>Contributions go to my personal FamApp account under guardian supervision. No goods or services are provided. This is voluntary personal support, not a charitable donation. Payments are non-refundable except where required by law.</p>
           <h3>Privacy</h3>

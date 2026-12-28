@@ -45,7 +45,9 @@ export async function receive(request, env, source, sign) {
   if (!alert) return json({ ignored: true })
   const at = Number(request.headers.get('x-received-at') || now)
   if (!Number.isSafeInteger(at) || at < now-1800000 || at > now+60000 || !alert.utr) return json({ ignored: true })
-  return record(db, { ...alert, at }, sign)
+  const res = await record(db, { ...alert, at }, sign)
+  await db.prepare('INSERT OR REPLACE INTO sources(source,seen) VALUES (?,?)').bind(source, now).run()
+  return res
 }
 
 export async function record(db, alert, sign) {
@@ -53,13 +55,15 @@ export async function record(db, alert, sign) {
   const { id, amount, utr, at } = alert
   const fingerprint = await sign('receipt:' + (utr || id), 0)
   // A single D1 batch serializes matching and recording, even if both sources arrive together.
-  // A delayed alert must never match a newer checkout.
+  // A delayed alert must never match a newer checkout. When no reference is present, only
+  // count unmatched checkouts created at or before the email timestamp so an already-PAID
+  // donation or a later checkout cannot block this match.
   const results = await db.batch([
     db.prepare(`UPDATE checkouts SET matched=? WHERE amount=? AND matched IS NULL AND created>? AND created<=?
       AND ((? IS NOT NULL AND id=?) OR (? IS NULL AND
-        (SELECT count(*) FROM checkouts WHERE amount=? AND created>?)=1))
+        (SELECT count(*) FROM checkouts WHERE amount=? AND matched IS NULL AND created>? AND created<=?)=1))
       AND NOT EXISTS (SELECT 1 FROM receipts WHERE fingerprint=?)`)
-      .bind(now, amount, at-lifetime, at, id ?? null, id ?? null, id ?? null, amount, at-2*lifetime, fingerprint),
+      .bind(now, amount, at-lifetime, at, id ?? null, id ?? null, id ?? null, amount, at-2*lifetime, at, fingerprint),
     db.prepare('INSERT OR IGNORE INTO receipts(fingerprint,seen) VALUES (?,?)').bind(fingerprint, now),
   ])
   return json({ matched: results[0].meta.changes === 1 })

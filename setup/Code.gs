@@ -19,7 +19,8 @@ function pollFamApp() {
   if (!start) throw new Error('Run install first.')
   const after = Math.floor(Math.max(start, Date.now() - 1800000) / 1000)
   const list = Gmail.Users.Messages.list('me', {
-    q: 'from:no-reply@famapp.in subject:"You received" after:' + after + ' -in:spam -in:trash',
+    q: 'from:no-reply@famapp.in subject:"You received" after:' + after + ' in:anywhere -in:trash',
+    includeSpamTrash: true,
     maxResults: 25,
   })
   for (const item of list.messages || []) {
