@@ -1,10 +1,16 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "supportadvaita",
+  "name": "paytoadvaita",
+  "d1_databases": [{ "binding": "DB", "database_name": "supportadvaita-alerts", "database_id": "ff3f8810-1010-4808-b37b-d3b900cffe83" }],
+  "ratelimits": [{ "name": "CREATE_LIMIT", "namespace_id": "89250", "simple": { "limit": 5, "period": 60 } }],
+  "triggers": { "crons": ["17 * * * *"] },
   "compatibility_date": "2026-03-01",
   // Read by Cloudflare Workers Builds (`wrangler deploy` on master, `wrangler preview` on other branches).
   // The GitHub Actions Pages deploy ignores this file; Pages serves public/404.html for unknown paths.
+  "main": "./worker.js",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/famapp", "/api/alerts/*"],
     "directory": "./dist",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"

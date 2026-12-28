@@ -6,13 +6,13 @@ Hi, I'm **Advaita Chandra** (known online as **Wit**). I am a 16-year-old studen
 
 I spend most of my time outside school building software, experimenting with web technologies and AI, reading existential philosophy, and documenting the world through street and everyday photography.
 
-This repository powers **supportadvaita** — a static page for voluntary personal support via UPI. No platform fee is charged by this website.
+This repository powers **supportadvaita** — a page for voluntary personal support via UPI. No platform fee is charged by this website.
 
 ---
 
 ## ⚡ Voluntary Personal Support (UPI)
 
-Support is sent by UPI in Indian rupees. This website does not use a payment gateway and charges no platform fee; your UPI app or bank may apply its own limits, checks, or policies.
+Support is sent by UPI in Indian rupees. Direct UPI is always available. Optional status checks use a self-hosted gateway. This site charges no platform fee, but your UPI app or bank may apply its own limits, checks, or policies.
 
 | Detail | Information |
 | :--- | :--- |
@@ -20,7 +20,7 @@ Support is sent by UPI in Indian rupees. This website does not use a payment gat
 | **Provider** | FamPay / FamApp UPI ID (FamPay is not affiliated with, and does not endorse, this website) |
 | **Beneficiary** | Advaita Chandra (minor; FamPay account operated with parental/guardian permission and supervision) |
 | **Payment page** | [support.advaitachandra.in](https://support.advaitachandra.in) |
-| **Apps** | Works with most UPI apps. If the link does not open, scan the QR code or copy the UPI ID. |
+| **Apps** | Copy the UPI ID into your app or scan the generated QR. |
 | **Amounts** | Whole rupees, ₹1 to ₹1,00,000 |
 | **Questions / payment issues** | [advaita974@gmail.com](mailto:advaita974@gmail.com) |
 
@@ -73,19 +73,18 @@ Here is what your support fuels:
 
 **Stack:** React 19 · Vite · Tailwind CSS v4 · Lucide React · `qrcode`
 
-- Single-page, fully responsive layout (320px phones → desktop). QR card stacks under the payment widget on mobile.
-- Light / Dark / System theming (class-based `dark` variant, no flash on load, `theme-color` meta for mobile browser UI).
-- Dynamic UPI QR code that updates with the selected amount and note; on phones it can be saved to the gallery and scanned from a UPI app.
-- Custom amounts are validated strictly (whole rupees, ₹1–₹1,00,000); pay, QR download, and copy-amount are disabled until the amount is valid.
-- No analytics, trackers, or cookies. The only browser storage is the theme preference (`localStorage`). Name/note never leave the browser except inside the UPI link.
-- The mobile "Pay via any UPI app" link omits the amount (copied to clipboard instead), since UPI apps often decline website links to personal UPI IDs that arrive with a pre-filled amount.
+- One screen for the amount and UPI ID, with an optional QR panel. The site does not try to open a payment app.
+- Select a preset or enter a whole amount from ₹1 to ₹1,00,000. Copy the ID, paste it into a UPI app, verify the recipient and pay there.
+- When enabled, status checks begin on copy or QR expansion. A QR encodes the amount and optional reference and note. The user can save it as a PNG.
+- Light and dark themes are supported. Only the theme is stored in localStorage.
+- The small app icons illustrate where to paste the ID. App icons are served locally from their respective Google Play listings for [Google Pay](https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.paisa.user), [PhonePe](https://play.google.com/store/apps/details?id=com.phonepe.app) and [Paytm](https://play.google.com/store/apps/details?id=net.one97.paytm). App names and logos belong to their owners.
 
 ```bash
 npm install
 npm run dev      # local dev server
 npm run build    # production build -> dist/
 npm run preview  # serve the production build
-npm test         # unit tests for the UPI link builder and note sanitizer
+npm test         # unit tests for UPI payloads, notes and the gateway
 ```
 
 Key files: `src/components/SupportPage.jsx` (page), `src/config/payment.js` (UPI ID, UPI link builder), `src/lib/qrcode.js` (QR SVG + downloadable pay card), `src/hooks/useTheme.js` (theme).
@@ -106,3 +105,29 @@ If you send support, please feel free to reach out with a book recommendation, f
 - **Website**: [advaitachandra.in](https://advaitachandra.in)
 
 Thank you for helping a young student and builder stay independent.
+
+## FamApp status updates on Cloudflare
+
+The production Worker is paytoadvaita at https://support.advaitachandra.in. It uses D1 database supportadvaita-alerts. This version adapts the FamApp gateway checkout to Workers. No Node host, IMAP password or external AI service is needed. Direct UPI stays available. Start an optional checkout before paying and keep the reference unchanged.
+
+### Activate Gmail
+
+1. In the Gmail account receiving FamApp alerts, open [Google Apps Script](https://script.google.com/home/start) and create a private standalone project. Do not share the project or deploy it as a web app.
+2. Replace Code.gs with the supplied setup/Code.gs. Under Project Settings, enable the option to show appsscript.json in the editor. Replace that file with setup/appsscript.json. Save both. The manifest enables the advanced Gmail service. A custom Google Cloud project also needs the Gmail API enabled.
+3. In Project Settings, add a Script Property named GMAIL_KEY. Paste just its value from the private setup file. Keep the keys out of source code, screenshots and GitHub.
+4. Select install in the editor, click Run and review the Google permission screen. The script needs read access to Gmail, external requests and permission to manage its timer. Gmail read access covers the mailbox. The code searches recent credit messages from no-reply@famapp.in, checks sender authentication and forwards only the amount, UTR and optional checkout reference. No Gmail credentials go to Cloudflare. The separate forwarding filter sends full matching messages to the Worker.
+5. Check Executions for a successful install and subsequent pollFamApp runs. The timer requests one run per minute. Delays, quotas, changed alert formats and missing UTRs can prevent a match. Remove the pollFamApp trigger to stop polling.
+
+### Set up the phone-free delivery path
+
+Use a dedicated Cloudflare Email Routing address on your domain. Verify the address in Gmail while it routes to your own inbox. Then point that exact Cloudflare address at paytoadvaita and set the Worker secret FAMAPP_INBOX to that address. Keep global Gmail forwarding disabled. Filter only new mail from no-reply@famapp.in with both subject phrases "You received" and "in your FamX account". Do not apply the filter to existing conversations.
+
+The Worker reads the full forwarded email in memory, including any balance or sender details. It checks the receiving mail server's authentication result, sender, date, subject and UTR. A separate Apps Script trigger searches a 30-minute window for missed messages. Both paths share D1 receipt fingerprints to prevent duplicate matches. The Worker purges orders and fingerprints older than 24 hours on its hourly cleanup.
+
+### Check reliability
+
+GET /api/famapp returns enabled when the polling heartbeat or a processed forwarded alert was seen in the past 15 minutes. The D1 sources table records the last check-in for gmail and forwarded separately. A heartbeat alone cannot verify delivery of a payment alert.
+
+Checkouts last five minutes. A delayed credit is matched against its original message time. When there is no checkout reference, the amount must identify a single recent checkout. An unrelated direct payment of the same amount can still match. Always use the UPI app for the final result. Avoid repeat payments after a debit.
+
+For local tests use npm ci, npm run build, npx wrangler d1 execute DB --local --file schema.sql and npx wrangler dev with dummy FAMAPP_INBOX, GMAIL_KEY and FAMAPP_API_KEY in .dev.vars. Run npm test. Keep production secrets outside source control.
