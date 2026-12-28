@@ -145,10 +145,6 @@ export default function SupportPage({ theme, setTheme }) {
       </header>
 
       <main id="support" className="center">
-        <div className="heading">
-          <h1>Support my work.</h1>
-          <p>Voluntary personal support via UPI. No fees, no tracking.</p>
-        </div>
         <FamCheckout copy={copy} copied={copied} saveQr={handleDownloadQr} />
       </main>
 

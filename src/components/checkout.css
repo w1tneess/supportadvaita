@@ -1,5 +1,6 @@
 /* ==========================================================================
-   supportadvaita — Minimalist single-column UPI page
+   supportadvaita — Minimalist Monochrome UPI Page
+   Single-column on mobile · Balanced Swiss split on desktop (>= 760px)
    ========================================================================== */
 
 .support-page {
@@ -11,6 +12,7 @@
   --border: #c9c4b9;
   --warn: #8a4f19;
   --warn-bg: #f6ede1;
+  --canvas: 420px;
 
   min-height: 100dvh;
   background: var(--bg);
@@ -21,7 +23,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   justify-items: center;
-  padding: 20px 20px 24px;
+  padding: 18px 20px 22px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -46,14 +48,9 @@
   cursor: not-allowed;
 }
 
-.shell {
-  width: min(100%, 420px);
-  display: contents;
-}
-
 /* Header */
 .top {
-  width: min(100%, 420px);
+  width: min(100%, var(--canvas));
   display: flex;
   align-items: center;
   gap: 4px;
@@ -98,15 +95,15 @@
   color: var(--ink);
 }
 
-/* Centered main column */
+/* Main container */
 .center {
-  width: min(100%, 420px);
+  width: min(100%, var(--canvas));
   align-self: center;
-  padding: 28px 0 24px;
+  padding: 20px 0 18px;
 }
 
 .heading {
-  margin-bottom: 32px;
+  margin-bottom: 26px;
 }
 
 .heading h1 {
@@ -125,7 +122,7 @@
   color: var(--muted);
 }
 
-/* Checkout flow — open whitespace, hairline rules, zero nested boxes */
+/* Amount field */
 .amount-row {
   display: flex;
   align-items: baseline;
@@ -148,7 +145,6 @@
   padding-bottom: 8px;
   border-bottom: 1.5px solid var(--ink);
   margin-bottom: 14px;
-  transition: border-color 0.15s ease;
 }
 
 .amount-input span {
@@ -206,7 +202,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .presets button {
@@ -239,7 +235,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 50px;
+  min-height: 52px;
   padding: 0 18px;
   border-radius: 10px;
   background: var(--ink);
@@ -271,7 +267,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 10px 0 13px;
+  margin: 12px 0 16px;
   font-size: 12.5px;
   color: var(--muted);
   line-height: 1.45;
@@ -285,7 +281,7 @@
 
 .hint.copied {
   color: var(--ink);
-  padding: 9px 12px;
+  padding: 10px 12px;
   background: var(--surface);
   border-radius: 8px;
 }
@@ -309,13 +305,23 @@
   border-color: var(--surface);
 }
 
-/* QR disclosure */
+/* QR section (mobile collapsible by default) */
+.qr-kicker {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
 .qr-toggle {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 2px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -341,16 +347,18 @@
 
 #qr:not([hidden]) {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: 128px minmax(0, 1fr);
   align-items: center;
-  gap: 11px 16px;
-  padding: 14px 0 4px;
+  gap: 12px 16px;
+  padding: 16px 0 4px;
   font-size: 12.5px;
   color: var(--muted);
 }
 
-#qr > p,
-#qr > label {
+#qr > .qr-note,
+#qr > .qr-field,
+#qr > .qr-opt,
+#qr > .qr-fallback {
   grid-column: 1 / -1;
 }
 
@@ -358,7 +366,7 @@
   padding: 8px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   line-height: 0;
 }
 
@@ -379,7 +387,7 @@
 
 .qr-info p {
   margin: 4px 0 10px;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .qr-info button {
@@ -393,15 +401,17 @@
   font-size: 12.5px;
   font-weight: 500;
   color: var(--ink);
-  transition: background-color 0.15s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .qr-info button:hover {
   background: var(--surface);
+  border-color: var(--ink);
 }
 
 .qr-note {
-  margin: 10px 0 0;
+  margin: 0;
   padding: 7px 9px;
   font-size: 11.5px;
   line-height: 1.4;
@@ -410,12 +420,12 @@
   border-radius: 6px;
 }
 
-#qr label {
+.qr-field {
   font-size: 12px;
   color: var(--muted);
 }
 
-#qr input[type='text'] {
+.qr-field input {
   display: block;
   width: 100%;
   margin-top: 5px;
@@ -424,31 +434,38 @@
   border-radius: 8px;
   background: transparent;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13.5px;
   outline: none;
   transition: border-color 0.15s ease;
 }
 
-#qr input[type='text']:focus {
+.qr-field input:focus {
   border-color: var(--ink);
 }
 
-#qr .qr-opt {
+.qr-opt {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 12px;
+  color: var(--muted);
   cursor: pointer;
   min-height: 26px;
 }
 
-#qr .qr-opt input {
-  width: 15px;
-  height: 15px;
+.qr-opt input {
+  width: 14px;
+  height: 14px;
   margin: 0;
   padding: 0;
   accent-color: var(--ink);
   flex: none;
+}
+
+.qr-fallback {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
 /* Status check row */
@@ -458,7 +475,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px 12px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .track-label {
@@ -468,7 +485,7 @@
   font-size: 12px;
   color: var(--muted);
   cursor: pointer;
-  min-height: 30px;
+  min-height: 28px;
 }
 
 .track-label input {
@@ -483,16 +500,19 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
-  min-height: 30px;
+  min-height: 28px;
 }
 
 .status-box {
-  text-align: center;
   font-size: 12.5px;
 }
 
+.status-box:not(:empty) {
+  margin-top: 10px;
+}
+
 .status-box p {
-  margin-top: 12px;
+  margin: 0;
   font-weight: 500;
   color: var(--ink);
 }
@@ -506,8 +526,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 4px auto 0;
-  min-height: 30px;
+  margin-top: 4px;
+  min-height: 28px;
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--ink);
@@ -535,10 +555,10 @@
 
 /* Minimal single-line footer */
 .foot {
-  width: min(100%, 420px);
+  width: min(100%, var(--canvas));
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
   font-size: 12px;
@@ -553,6 +573,130 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* ==========================================================================
+   Desktop — Balanced Swiss-minimalist horizontal split (zero scroll at 800px)
+   ========================================================================== */
+@media (min-width: 760px) {
+  .support-page {
+    --canvas: 840px;
+    padding: 28px 36px 28px;
+  }
+
+  .top {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .center {
+    padding: 40px 0;
+  }
+
+  .checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 292px;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .checkout.is-paid {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+    text-align: center;
+  }
+
+  .col-main {
+    min-width: 0;
+  }
+
+  .heading {
+    margin-bottom: 36px;
+  }
+
+  .heading h1 {
+    font-size: clamp(48px, 5vw, 60px);
+  }
+
+  .heading p {
+    font-size: 15.5px;
+    margin-top: 12px;
+  }
+
+  .amount-input input {
+    font-size: 56px;
+  }
+
+  .presets {
+    margin-bottom: 24px;
+  }
+
+  .presets button {
+    min-height: 44px;
+  }
+
+  .pay-btn {
+    min-height: 54px;
+  }
+
+  .hint {
+    margin: 14px 0 0;
+  }
+
+  /* Right QR pane — crisp vertical hairline separation, no heavy card box */
+  .col-qr {
+    padding-left: 56px;
+    margin-left: -28px;
+    border-left: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .qr-kicker {
+    display: block;
+  }
+
+  .qr-toggle {
+    display: none;
+  }
+
+  #qr,
+  #qr:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .qr-box {
+    width: 196px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .qr-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .qr-info p {
+    margin: 2px 0 0;
+    font-size: 12px;
+  }
+
+  .qr-field {
+    margin-top: 2px;
+  }
+
+  .track-row {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
 }
 
 /* Modal dialog */
