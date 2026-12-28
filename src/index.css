@@ -33,13 +33,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Accessible focus rings: > 8:1 against both archival paper and charcoal desk surfaces. */
+  /* High-contrast monochrome focus rings (> 15:1 on both surfaces). */
   :focus-visible {
-    outline: 2px solid #1e4a7a;
+    outline: 2px solid #141413;
     outline-offset: 2px;
   }
   .dark :focus-visible {
-    outline-color: #8ab4e6;
+    outline-color: #f2f0eb;
   }
 }
 
