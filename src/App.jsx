@@ -6,7 +6,7 @@ export default function App() {
   const { resolvedTheme, setTheme } = useTheme()
 
   return (
-    <div className="min-h-dvh bg-[#f5f2ea] dark:bg-[#141211] text-[#1a1815] dark:text-[#ece5d7] transition-colors duration-200">
+    <div className="min-h-dvh bg-[#faf9f6] dark:bg-[#111110] text-[#141413] dark:text-[#f2f0eb] transition-colors duration-200">
       <SupportPage theme={resolvedTheme} setTheme={setTheme} />
     </div>
   )
