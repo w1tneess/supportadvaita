@@ -33,13 +33,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Accessible focus rings: >= 3:1 against both page backgrounds (WCAG 1.4.11). The old #C2956A was ~2.6:1 on light. */
+  /* Accessible focus rings: > 8:1 against both archival paper and charcoal desk surfaces. */
   :focus-visible {
-    outline: 2px solid #B45309;
+    outline: 2px solid #1e4a7a;
     outline-offset: 2px;
   }
   .dark :focus-visible {
-    outline-color: #D4A373;
+    outline-color: #8ab4e6;
   }
 }
 
